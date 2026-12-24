@@ -1,0 +1,5 @@
+# 模拟器 profile：现场未就绪时按模拟器生成数据（方案 3.1.1 / 5.3.3 / 8.4）
+# 启动方式：--spring.profiles.active=sim
+pv:
+  collect:
+    mode: sim

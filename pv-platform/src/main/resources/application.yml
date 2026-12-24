@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: pv-platform
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库以《光伏场站数据表结构说明》v2 为准：MySQL 8.0.31，schema=wdw（替代原 PG/TDengine 口径）
+    url: jdbc:mysql://${PV_DB_HOST:127.0.0.1}:${PV_DB_PORT:3306}/${PV_DB_NAME:wdw}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${PV_DB_USER:root}
+    password: ${PV_DB_PASSWORD:}
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+server:
+  port: ${PV_SERVER_PORT:8080}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+pv:
+  collect:
+    # 采集适配器切换：modbus / mqtt / sim（方案 5.3.2：切换只改配置不改代码；现场未就绪以模拟器兜底）
+    mode: ${PV_COLLECT_MODE:sim}
+  auth:
+    # 最小鉴权 JWT 配置（方案 6.2：JWT + 租户/场站范围）；生产环境必须通过环境变量覆盖
+    secret: ${PV_AUTH_SECRET:pv-platform-dev-secret-change-me-in-production-2026}
+    expire-hours: ${PV_AUTH_EXPIRE_HOURS:12}
+
+logging:
+  pattern:
+    # 日志含 traceId，可从页面报错定位到后端日志（方案 10.4）
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
